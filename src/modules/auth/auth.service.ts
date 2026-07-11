@@ -10,9 +10,10 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { UsersService } from '../users/users.service';
 import { RolesService } from '../roles/roles.service';
+import { MailService } from '../mail/mail.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { MESSAGES, ROLES } from '../../common/constants/app.constants';
+import { APP, MESSAGES, ROLES } from '../../common/constants/app.constants';
 import { UserDocument } from '../users/schemas/user.schema';
 import { JwtPayload } from './strategies/jwt.strategy';
 
@@ -40,6 +41,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly rolesService: RolesService,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResult> {
@@ -62,7 +64,10 @@ export class AuthService {
         phone: dto.phone,
       });
 
-      return this.buildAuthResult(user, ROLES.USER);
+      const result = this.buildAuthResult(user, ROLES.USER);
+      // Fire-and-forget: a mail failure must never break registration.
+      this.sendWelcomeEmailSafe(user.email, user.firstName);
+      return result;
     } catch (error) {
       throw this.normalizeError(error);
     }
@@ -117,6 +122,23 @@ export class AuthService {
   private extractRoleName(user: UserDocument): string {
     const populated = user.role as unknown as { name?: string } | null;
     return populated?.name ?? ROLES.USER;
+  }
+
+  /** Send the welcome email without blocking or failing registration. */
+  private sendWelcomeEmailSafe(to: string, name: string): void {
+    void this.mailService
+      .sendTemplate({
+        to,
+        subject: MESSAGES.MAIL.WELCOME_SUBJECT,
+        template: 'welcome',
+        context: { name, appName: APP.NAME, year: new Date().getFullYear() },
+      })
+      .catch((error: unknown) =>
+        this.logger.warn(
+          `Welcome email could not be sent to ${to}`,
+          error instanceof Error ? error.message : String(error),
+        ),
+      );
   }
 
   /** Preserve known HttpExceptions, wrap anything unexpected as a 500. */

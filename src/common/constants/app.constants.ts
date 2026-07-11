@@ -65,9 +65,19 @@ export const MESSAGES = {
     INVALID_TYPE: 'Only image files (jpg, png, webp, gif) are allowed',
     TOO_LARGE: 'File is too large',
   },
+  MAIL: {
+    SENT: 'Email sent successfully',
+    WELCOME_SUBJECT: 'Welcome to Nest App 🎉',
+    RESET_SUBJECT: 'Reset your Nest App password',
+    INVOICE_SUBJECT: 'Your Nest App invoice',
+  },
   GENERIC: {
     SOMETHING_WENT_WRONG: 'Something went wrong. Please try again later.',
   },
+} as const;
+
+export const APP = {
+  NAME: 'Nest App',
 } as const;
 
 export const UPLOAD = {

@@ -13,6 +13,14 @@ export default () => ({
     expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   },
   uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
+  mail: {
+    host: process.env.MAIL_HOST ?? '',
+    port: parseInt(process.env.MAIL_PORT ?? '587', 10),
+    secure: (process.env.MAIL_SECURE ?? 'false') === 'true',
+    user: process.env.MAIL_USER ?? '',
+    pass: process.env.MAIL_PASS ?? '',
+    from: process.env.MAIL_FROM ?? 'Nest App <no-reply@nest-app.local>',
+  },
   seed: {
     adminEmail: process.env.SEED_ADMIN_EMAIL ?? 'admin@example.com',
     adminPassword: process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123',
