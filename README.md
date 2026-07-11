@@ -90,6 +90,18 @@ curl "http://localhost:3000/api/products?name=mouse&inStock=true&sortBy=price&so
 
 Uploaded images are served at `http://localhost:3000/uploads/<filename>`.
 
+### Mail (nodemailer + Handlebars)
+| Method | Path | Auth | Notes |
+|--------|------|------|-------|
+| POST | `/mail/test` | admin | Body: `to`, optional `name`, optional `template` (`welcome`\|`reset-password`\|`invoice`). Sends the HTML template **with a text attachment**. |
+
+- Templates live in `src/modules/mail/templates/*.hbs` and are copied to `dist` via `nest-cli.json` assets.
+- Transport is chosen automatically: real **SMTP** if `MAIL_HOST` is set → else an
+  **Ethereal** test inbox (returns a `previewUrl` you can open) → else a **JSON**
+  transport when offline (so the app always boots).
+- A **welcome email** is sent automatically on registration (fire-and-forget; a
+  mail failure never breaks the registration request).
+
 ---
 
 ## Project structure
@@ -124,11 +136,12 @@ src/
 | Single & multiple upload | `POST /products` (multiple), `POST /products/:id/image` (single) |
 | Filters (name/date/stock) | `dto/filter-product.dto.ts`, `products.service.buildConditions` |
 | Middleware for all APIs | `common/middleware/logger.middleware.ts` (global `app.use`) |
+| Nodemailer w/ templates + attachments | `modules/mail/`, `POST /mail/test`, welcome email on register |
 | OOP | services/guards/DTOs are classes with DI; shared base helpers |
 | .env dev/staging/prod | `.env.*`, `configuration.ts` |
 | ESLint | `eslint.config.mjs`, `npm run lint` (currently clean) |
 | Concept notes | `docs/notes/` |
 
 ## Still to do (next sessions, in order)
-Nodemailer with templates & attachments · cron jobs & queues · Jest unit-test
-coverage · then the **React + MUI + Redux** frontend consuming these APIs.
+Cron jobs & queues · Jest unit-test coverage · then the **React + MUI + Redux**
+frontend consuming these APIs.
